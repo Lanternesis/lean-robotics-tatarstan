@@ -1738,7 +1738,7 @@
   <div class="wrap">
     <div class="split rev">
       <div class="split-media" style="background:#eef4fa;">
-        <video controls playsinline preload="metadata" poster="images/virtual-factory.png" src="images/virtual-factory.mp4" aria-label="Виртуальный завод: показатели и аналитика"></video>
+        <video controls muted playsinline preload="metadata" poster="images/virtual-factory.png" src="images/virtual-factory.mp4" aria-label="Виртуальный завод: показатели и аналитика"></video>
       </div>
 
       <div>
@@ -2176,7 +2176,22 @@ if (!reducedMotion.matches && 'IntersectionObserver' in window) {
 
 
 
+
+const factoryVideo = document.querySelector('#virtual video');
+
+if (factoryVideo && !reducedMotion.matches && 'IntersectionObserver' in window) {
+  const videoObserver = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting || entry.intersectionRatio < 0.45) return;
+    videoObserver.disconnect();
+    factoryVideo.play().catch(() => {
+      // Native controls remain available if the browser blocks autoplay.
+    });
+  }, { threshold: 0.45 });
+  videoObserver.observe(factoryVideo);
+}
 </script>
 </body>
 </html>
+
+
 
