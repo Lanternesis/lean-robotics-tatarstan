@@ -1469,6 +1469,92 @@
 <noscript><div><img src="https://mc.yandex.ru/watch/112698576" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
 <!-- /Yandex.Metrika counter -->
   
+<style>
+#virtual video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  background: #0b1b33;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .motion-ready body::before {
+    content: "";
+    position: fixed;
+    z-index: 20;
+    inset: 0 0 auto;
+    height: 3px;
+    background: linear-gradient(90deg, #2f6fb5, #8ec2f2);
+    transform: scaleX(var(--page-progress, 0));
+    transform-origin: left;
+    pointer-events: none;
+  }
+  .hero-grid > div:first-child > .in-view {
+    animation: hero-rise .76s cubic-bezier(.2,.7,.25,1) var(--motion-delay, 0ms) backwards;
+  }
+  .hero-art figure.in-view {
+    position: relative;
+    animation: figure-open .92s cubic-bezier(.2,.7,.25,1) var(--motion-delay, 0ms) backwards;
+  }
+  .hero-art figure.in-view::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(180deg, transparent 38%, #8ec2f227 49%, #8ec2f285 50%, #8ec2f227 51%, transparent 62%);
+    animation: scan 1.15s ease-out calc(var(--motion-delay, 0ms) + 180ms) both;
+  }
+  .hero-art figure + figure.in-view img {
+    animation: robot-light 1s ease-out calc(var(--motion-delay, 0ms) + 480ms) both;
+  }
+  :is(.split-media, .dark-media, .map-figure).in-view {
+    animation: figure-open .9s cubic-bezier(.2,.7,.25,1) var(--motion-delay, 0ms) backwards;
+  }
+  .schedule .slot.in-view .body::before {
+    animation: schedule-point .82s ease-out var(--motion-delay, 0ms) backwards;
+  }
+  .motion-ready .schedule::after {
+    content: "";
+    position: absolute;
+    inset: 12px auto 12px 118px;
+    width: 2px;
+    background: var(--blue-500);
+    transform: scaleY(var(--schedule-progress, 0));
+    transform-origin: top;
+    pointer-events: none;
+  }
+  .motion-ready .schedule .slot { z-index: 1; }
+  @media (max-width:760px) {
+    .motion-ready .schedule::after { left:8px; }
+  }
+}
+@keyframes hero-rise {
+  from { opacity: .14; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes figure-open {
+  from { opacity: .35; clip-path: inset(8% 12% 8% 12% round 18px); transform: translateY(12px) scale(.98); }
+  to { opacity: 1; clip-path: inset(0 round 18px); transform: translateY(0) scale(1); }
+}
+@keyframes scan {
+  0% { opacity: 0; transform: translateY(-100%); }
+  20%, 72% { opacity: .8; }
+  100% { opacity: 0; transform: translateY(100%); }
+}
+@keyframes robot-light {
+  0%, 100% { filter: drop-shadow(0 0 0 #4a90d900); }
+  45% { filter: drop-shadow(0 0 18px #65b5ff95); }
+}
+@keyframes schedule-point {
+  from { box-shadow: 0 0 0 3px #8ec2f2c0; }
+  to { box-shadow: 0 0 0 10px #8ec2f200; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+
+
+</style>
 </head>
 <body>
 
@@ -1652,7 +1738,7 @@
   <div class="wrap">
     <div class="split rev">
       <div class="split-media" style="background:#eef4fa;">
-        <img src="images/virtual-factory.gif" alt="Виртуальный завод: показатели и аналитика">
+        <video controls playsinline preload="metadata" poster="images/virtual-factory.png" src="images/virtual-factory.mp4" aria-label="Виртуальный завод: показатели и аналитика"></video>
       </div>
 
       <div>
@@ -2038,5 +2124,59 @@
   }
 </script>
 
+<script>
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+if (!reducedMotion.matches && 'IntersectionObserver' in window) {
+  const opening = [
+    '.hero-grid > div:first-child > :is(.eyebrow, h1, .hero-sub, .hero-cta, .hero-facts)',
+    '.hero-art figure'
+  ].join(',');
+  const sections = '.split-media, .dark-media, .map-figure, .schedule > .slot';
+
+  const observer = new IntersectionObserver(entries => {
+    let entered = 0;
+    for (const { isIntersecting, target } of entries) {
+      if (!isIntersecting) continue;
+      const delay = Math.min(entered++, 4) * 55;
+      target.style.setProperty('--motion-delay', delay + 'ms');
+      target.classList.add('in-view');
+      observer.unobserve(target);
+    }
+  }, { rootMargin: '-8% 0px -22% 0px' });
+
+  document.querySelectorAll(opening + ',' + sections).forEach(item => observer.observe(item));
+  document.documentElement.classList.add('motion-ready');
+
+  const schedule = document.querySelector('.schedule');
+  const clamp = value => Math.min(1, Math.max(0, value));
+  let frame = 0;
+
+  function updateProgress() {
+    frame = 0;
+    const root = document.documentElement;
+    const scrollLength = root.scrollHeight - root.clientHeight;
+    root.style.setProperty('--page-progress', scrollLength > 0 ? clamp(window.scrollY / scrollLength) : 0);
+
+    if (schedule) {
+      const { top, height } = schedule.getBoundingClientRect();
+      schedule.style.setProperty('--schedule-progress', height > 0 ? clamp((root.clientHeight * 0.62 - top) / height) : 0);
+    }
+  }
+
+  function queueProgress() {
+    if (!frame) frame = requestAnimationFrame(updateProgress);
+  }
+
+  window.addEventListener('scroll', queueProgress, { passive: true });
+  window.addEventListener('resize', queueProgress);
+  window.addEventListener('load', queueProgress, { once: true });
+  queueProgress();
+}
+
+
+
+</script>
 </body>
 </html>
+
