@@ -1578,6 +1578,15 @@
 }
 .video-toggle[data-state="playing"]::after { content: "Ⅱ"; }
 .video-toggle:hover::after, .video-toggle:focus-visible::after { opacity: 1; }
+
+.hero-facts {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(18px, 2.7vw, 29px);
+  padding-top: 24px;
+}
+.hero-facts .fact b { font-size: clamp(28px, 3.4vw, 35px); }
+.hero-facts .fact small { font-size: clamp(16px, 1.8vw, 19px); }
 </style>
 </head>
 <body>
@@ -2149,6 +2158,13 @@
 </script>
 
 <script>
+if (location.protocol === 'file:' && decodeURI(location.pathname).includes('/Для GitHub/')) {
+  for (const media of document.querySelectorAll('img[src^="images/"], video[src^="images/"]')) {
+    media.setAttribute('src', '../' + media.getAttribute('src'));
+  }
+  document.querySelector('#virtual video').poster = '../images/virtual-factory.jpg';
+}
+
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 if (!reducedMotion.matches && 'IntersectionObserver' in window) {
@@ -2245,6 +2261,7 @@ if (factoryVideo) {
 </script>
 </body>
 </html>
+
 
 
 
