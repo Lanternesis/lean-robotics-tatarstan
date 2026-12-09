@@ -1554,6 +1554,30 @@
 }
 
 
+
+.video-frame { position: relative; }
+.video-toggle {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.video-toggle:focus-visible { outline: 3px solid #8ec2f2; outline-offset: -5px; }
+.video-toggle::after {
+  content: "▶";
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  border-radius: 6px;
+  padding: 5px 10px;
+  background: #0b1b33;
+  color: #fff;
+  opacity: 0;
+}
+.video-toggle[data-state="playing"]::after { content: "Ⅱ"; }
+.video-toggle:hover::after, .video-toggle:focus-visible::after { opacity: 1; }
 </style>
 </head>
 <body>
@@ -1738,7 +1762,7 @@
   <div class="wrap">
     <div class="split rev">
       <div class="split-media" style="background:#eef4fa;">
-        <video controls muted playsinline preload="metadata" poster="images/virtual-factory.png" src="images/virtual-factory.mp4" aria-label="Виртуальный завод: показатели и аналитика"></video>
+        <video controls muted loop playsinline preload="metadata" poster="images/virtual-factory.png" src="images/virtual-factory.mp4" aria-label="Виртуальный завод: показатели и аналитика"></video>
       </div>
 
       <div>
@@ -2189,9 +2213,39 @@ if (factoryVideo && !reducedMotion.matches && 'IntersectionObserver' in window) 
   }, { threshold: 0.45 });
   videoObserver.observe(factoryVideo);
 }
+
+if (factoryVideo) {
+  const interaction = document.createElement('button');
+  interaction.type = 'button';
+  interaction.className = 'video-toggle';
+  const frame = document.createElement('div');
+  frame.className = 'video-frame';
+  factoryVideo.replaceWith(frame);
+  frame.append(factoryVideo, interaction);
+  factoryVideo.controls = false;
+
+  function updateVideoLabel() {
+    const label = factoryVideo.paused ? 'Воспроизвести демонстрацию' : 'Приостановить демонстрацию';
+    interaction.setAttribute('aria-label', label);
+    interaction.title = label;
+    interaction.dataset.state = factoryVideo.paused ? 'paused' : 'playing';
+  }
+
+  interaction.addEventListener('click', () => {
+    if (factoryVideo.paused) {
+      factoryVideo.play().catch(() => { factoryVideo.controls = true; interaction.hidden = true; });
+    } else {
+      factoryVideo.pause();
+    }
+  });
+  factoryVideo.addEventListener('play', updateVideoLabel);
+  factoryVideo.addEventListener('pause', updateVideoLabel);
+  updateVideoLabel();
+}
 </script>
 </body>
 </html>
+
 
 
 
